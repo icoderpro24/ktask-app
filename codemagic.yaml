@@ -1,0 +1,29 @@
+# Codemagic CI — builds an UNSIGNED iOS Simulator app (no Apple account / no code
+# signing) and publishes a zipped Runner.app artifact. Download that zip and upload
+# it to Appetize.io to run the app in a browser-based iPhone simulator on Windows.
+#
+# Uses Codemagic's own macOS build machines (independent of GitHub-hosted runners),
+# free tier — no credit card required.
+
+workflows:
+  ios-simulator:
+    name: iOS Simulator Build (Appetize)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Flutter version
+        script: flutter --version
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Build iOS app for Simulator (no code sign)
+        script: flutter build ios --simulator --debug
+      - name: Zip Runner.app for Appetize
+        script: |
+          cd build/ios/iphonesimulator
+          zip -r -y "$CM_BUILD_DIR/ktask-ios-simulator.zip" Runner.app
+    artifacts:
+      - ktask-ios-simulator.zip
