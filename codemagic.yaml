@@ -10,10 +10,19 @@ workflows:
     name: iOS Simulator Build (Appetize)
     max_build_duration: 60
     instance_type: mac_mini_m2
+    # Auto-build on every push to main.
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
     environment:
       flutter: stable
       xcode: latest
       cocoapods: default
+      groups:
+        - appetize   # holds APPETIZE_TOKEN (add it in Codemagic -> Environment variables)
     scripts:
       - name: Flutter version
         script: flutter --version
@@ -30,5 +39,23 @@ workflows:
         script: |
           cd build/ios/iphonesimulator
           zip -r -y "$CM_BUILD_DIR/ktask-ios-simulator.zip" Runner.app
+      # Auto-update the existing Appetize app in place, so the shared link stays the
+      # same (https://appetize.io/app/b_wbyi6tooimmxg6d53iw5bwkrra). APPETIZE_TOKEN is
+      # a SECRET env var set in Codemagic (group "appetize"); the publicKey is public
+      # (it is in the app's Play URL), so keeping it here is fine. Skips gracefully if
+      # the token is not set yet, so the build still succeeds.
+      - name: Publish to Appetize (keeps the same link)
+        script: |
+          if [ -z "$APPETIZE_TOKEN" ]; then
+            echo "APPETIZE_TOKEN not set -> skipping Appetize upload (build artifact still produced)."
+            exit 0
+          fi
+          echo "Uploading new build to Appetize (same app, same link)..."
+          curl -sS -X POST "https://api.appetize.io/v2/apps/b_wbyi6tooimmxg6d53iw5bwkrra" \
+            -H "Authorization: Bearer $APPETIZE_TOKEN" \
+            -F "file=@$CM_BUILD_DIR/ktask-ios-simulator.zip" \
+            -o appetize_resp.json -w "Appetize HTTP %{http_code}\n" || true
+          echo "--- Appetize response ---"; cat appetize_resp.json 2>/dev/null; echo
+          echo "App link: https://appetize.io/app/b_wbyi6tooimmxg6d53iw5bwkrra"
     artifacts:
       - ktask-ios-simulator.zip
