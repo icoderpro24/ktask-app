@@ -17,6 +17,11 @@ workflows:
     scripts:
       - name: Flutter version
         script: flutter --version
+      # Flutter 3.50 auto-migrates iOS plugins to Swift Package Manager, which
+      # conflicts with the CocoaPods Podfile and desyncs Podfile.lock ("sandbox is
+      # not in sync"). Force CocoaPods-only for a predictable Firebase build.
+      - name: Use CocoaPods (disable Swift Package Manager)
+        script: flutter config --no-enable-swift-package-manager
       - name: Get Flutter packages
         script: flutter pub get
       - name: Build iOS app for Simulator (no code sign)
