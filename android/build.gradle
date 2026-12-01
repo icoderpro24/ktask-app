@@ -1,0 +1,34 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = "../build"
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+// Gradle 9 enforces strict task-dependency validation. Plugin asset-merge tasks
+// implicitly consume the app's Flutter-built assets; declare that ordering so the
+// build doesn't fail with "implicit dependency ... compileFlutterBuild*" errors.
+// projectsEvaluated runs after every project is evaluated, so wiring here avoids
+// the "afterEvaluate when already evaluated" clash with evaluationDependsOn(":app").
+gradle.projectsEvaluated {
+    def flutterTasks = rootProject.findProject(":app")?.tasks?.matching { it.name.startsWith("compileFlutterBuild") }
+    if (flutterTasks != null) {
+        rootProject.allprojects.each { p ->
+            p.tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.each { t ->
+                flutterTasks.each { fl -> t.mustRunAfter(fl) }
+            }
+        }
+    }
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}

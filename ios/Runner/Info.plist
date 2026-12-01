@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+	<dict>
+		<key>CFBundleDevelopmentRegion</key>
+		<string>$(DEVELOPMENT_LANGUAGE)</string>
+		<key>CFBundleDisplayName</key>
+		<string>Kiran Task Manager</string>
+		<key>CFBundleExecutable</key>
+		<string>$(EXECUTABLE_NAME)</string>
+		<key>CFBundleIdentifier</key>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+		<key>CFBundleInfoDictionaryVersion</key>
+		<string>6.0</string>
+		<key>CFBundleName</key>
+		<string>ktask</string>
+		<key>CFBundlePackageType</key>
+		<string>APPL</string>
+		<key>CFBundleShortVersionString</key>
+		<string>$(FLUTTER_BUILD_NAME)</string>
+		<key>CFBundleSignature</key>
+		<string>????</string>
+		<key>CFBundleVersion</key>
+		<string>$(FLUTTER_BUILD_NUMBER)</string>
+		<key>LSRequiresIPhoneOS</key>
+		<true/>
+		<key>UILaunchStoryboardName</key>
+		<string>LaunchScreen</string>
+		<key>UIMainStoryboardFile</key>
+		<string>Main</string>
+		<key>UISupportedInterfaceOrientations</key>
+		<array>
+			<string>UIInterfaceOrientationPortrait</string>
+			<string>UIInterfaceOrientationLandscapeLeft</string>
+			<string>UIInterfaceOrientationLandscapeRight</string>
+		</array>
+		<key>UISupportedInterfaceOrientations~ipad</key>
+		<array>
+			<string>UIInterfaceOrientationPortrait</string>
+			<string>UIInterfaceOrientationPortraitUpsideDown</string>
+			<string>UIInterfaceOrientationLandscapeLeft</string>
+			<string>UIInterfaceOrientationLandscapeRight</string>
+		</array>
+		<key>CADisableMinimumFrameDurationOnPhone</key>
+		<true/>
+		<key>UIApplicationSupportsIndirectInputEvents</key>
+		<true/>
+		<key>UIStatusBarHidden</key>
+		<false/>
+
+		<!-- ===== Permission usage strings (REQUIRED — iOS rejects/crashes without these) ===== -->
+		<!-- image_picker: completion-proof photos + profile photo -->
+		<key>NSCameraUsageDescription</key>
+		<string>Kiran Task Manager uses the camera to attach a completion-proof photo to a task and to set your profile photo.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Kiran Task Manager needs photo library access so you can attach a completion-proof photo or choose a profile photo.</string>
+		<!-- speech_to_text: voice input when creating a task -->
+		<key>NSMicrophoneUsageDescription</key>
+		<string>Kiran Task Manager uses the microphone for voice input when you dictate task details.</string>
+		<key>NSSpeechRecognitionUsageDescription</key>
+		<string>Kiran Task Manager uses speech recognition to turn your voice into task text.</string>
+		<!-- local_auth: App Lock with Face ID / Touch ID -->
+		<key>NSFaceIDUsageDescription</key>
+		<string>Kiran Task Manager uses Face ID to unlock the app when App Lock is enabled.</string>
+
+		<!-- ===== Push notifications (FCM via APNs) run in the background ===== -->
+		<key>UIBackgroundModes</key>
+		<array>
+			<string>remote-notification</string>
+			<string>fetch</string>
+		</array>
+
+		<!-- ===== url_launcher: open tel:/mailto: links tapped inside task text ===== -->
+		<key>LSApplicationQueriesSchemes</key>
+		<array>
+			<string>tel</string>
+			<string>mailto</string>
+			<string>https</string>
+		</array>
+	</dict>
+</plist>

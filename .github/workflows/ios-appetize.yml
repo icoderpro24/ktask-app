@@ -1,0 +1,54 @@
+name: iOS Simulator Build (Appetize)
+
+# Builds an UNSIGNED iOS Simulator app (no Apple account / no code signing needed)
+# and uploads it as a zipped Runner.app artifact. Download that zip and upload it
+# to Appetize.io to run the app in a browser-based iPhone simulator on Windows.
+#
+# Run it from the GitHub "Actions" tab → this workflow → "Run workflow"
+# (workflow_dispatch), or it runs automatically on every push to main.
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-ios-sim:
+    # macos-13 = Intel x86_64 GitHub-hosted runner (standard, free-tier friendly).
+    # (macos-14/latest tried to provision an arm64 config this account can't use.)
+    runs-on: macos-13
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Get packages
+        run: flutter pub get
+
+      # Simulator builds are unsigned — no Apple Developer account required.
+      - name: Build iOS app for Simulator (no code sign)
+        run: flutter build ios --simulator --debug
+
+      # Appetize expects a .zip of the simulator .app bundle (-y keeps symlinks
+      # inside the embedded frameworks intact).
+      - name: Zip Runner.app for Appetize
+        run: |
+          cd build/ios/iphonesimulator
+          zip -r -y "$GITHUB_WORKSPACE/ktask-ios-simulator.zip" Runner.app
+
+      - name: Upload simulator build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ktask-ios-simulator
+          path: ktask-ios-simulator.zip
+          if-no-files-found: error
+          retention-days: 14
